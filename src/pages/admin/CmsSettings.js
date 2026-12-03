@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import API from "../../api/axios";
 import AdminLayout from "./AdminLayout";
 import styles from "./adminStyles";
+import useLiveRefresh from "../../hooks/useLiveRefresh";
 
 const policyTypes = [
   { value: "terms_and_conditions", label: "Terms & Conditions" },
@@ -29,6 +30,7 @@ const CmsSettings = () => {
       setContent(current.content || "");
     }
   }, [selectedType]);
+  useLiveRefresh(fetchPolicies);
 
   useEffect(() => {
     fetchPolicies().catch(console.error);

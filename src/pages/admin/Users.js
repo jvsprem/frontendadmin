@@ -24,7 +24,7 @@ const [success, setSuccess] = useState("");
 const [currentPage, setCurrentPage] =
   useState(1);
 
-const usersPerPage = 5;
+const usersPerPage = 10;
 
   useEffect(() => {
     fetchUsers();
@@ -255,8 +255,10 @@ const handleResetPassword = async (id) => {
     u.email?.toLowerCase().includes(search.toLowerCase()) ||
     u.phone?.toLowerCase().includes(search.toLowerCase())
   );
+  const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
+  const safeCurrentPage = Math.min(currentPage, Math.max(totalPages, 1));
 const indexOfLastUser =
-  currentPage * usersPerPage;
+  safeCurrentPage * usersPerPage;
 
 const indexOfFirstUser =
   indexOfLastUser - usersPerPage;
@@ -267,9 +269,6 @@ const currentUsers =
     indexOfLastUser
   );
 
-const totalPages = Math.ceil(
-  filteredUsers.length / usersPerPage
-);
   return (
     <AdminLayout>
       <h2>Users Management</h2>
@@ -282,6 +281,7 @@ const totalPages = Math.ceil(
         onChange={(e) => setSearch(e.target.value)}
         style={styles.search}
       />
+      <p style={styles.count}>Total users: {filteredUsers.length}</p>
 
       {success && (
   <div style={styles.success}>
@@ -334,6 +334,7 @@ const totalPages = Math.ceil(
             <th style={styles.th}>Email</th>
             <th style={styles.th}>Role</th>
             <th style={styles.th}>Phone</th>
+            <th style={styles.th}>Created Date</th>
             <th style={styles.th}>Actions</th>
           </tr>
         </thead>
@@ -345,6 +346,7 @@ const totalPages = Math.ceil(
               <td style={styles.td}>{u.email}</td>
               <td style={styles.td}>{u.role}</td>
               <td style={styles.td}>{u.phone}</td>
+              <td style={styles.td}>{u.createdAt ? new Date(u.createdAt).toLocaleDateString("en-GB") : "—"}</td>
 
               <td style={styles.td}>
                 <button onClick={() => handleEdit(u)} style={styles.editBtn}>
@@ -384,12 +386,12 @@ const totalPages = Math.ceil(
   </button>
 
   <span style={styles.pageText}>
-    Page {currentPage} of {totalPages}
+    Page {safeCurrentPage} of {Math.max(totalPages, 1)}
   </span>
 
   <button
     disabled={
-      currentPage === totalPages
+      safeCurrentPage >= totalPages || totalPages === 0
     }
     onClick={() =>
       setCurrentPage((prev) => prev + 1)
@@ -397,7 +399,7 @@ const totalPages = Math.ceil(
     style={{
       ...styles.pageBtn,
       opacity:
-        currentPage === totalPages
+      safeCurrentPage >= totalPages || totalPages === 0
           ? 0.5
           : 1,
     }}

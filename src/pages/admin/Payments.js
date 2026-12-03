@@ -36,14 +36,24 @@ const Payments = () => {
     if (!ok) return;
 
     try {
-      await API.post(`/admin/orders/${order._id}/refund`, {
+      const result = await API.post(`/admin/orders/${order._id}/refund`, {
         amount: Number(amount),
         reason: "admin_processed_refund",
       });
-      alert("Refund processed");
+      alert(result.data?.message || "Refund submitted; completion is pending Razorpay confirmation.");
       fetchPayments();
     } catch (err) {
       alert(err.response?.data?.message || "Unable to process refund");
+    }
+  };
+
+  const reconcile = async (order) => {
+    try {
+      await API.post(`/admin/payments/${order._id}/reconcile`);
+      await fetchPayments();
+      alert("Razorpay status refreshed from the provider.");
+    } catch (err) {
+      alert(err.response?.data?.message || "Unable to reconcile payment right now.");
     }
   };
 
@@ -63,15 +73,25 @@ const Payments = () => {
   };
 
   const columns = [
-    { key: "vendor", label: "Vendor", render: (row) => row.vendor?.name || "-" },
+    { key: "vendor", label: "Customer", render: (row) => row.vendor?.name || "-" },
     { key: "distributor", label: "Distributor", render: (row) => row.distributor?.name || "-" },
     { key: "orderId", label: "Order ID", render: (row) => row._id },
     { key: "assignedDeliveryBoy", label: "Delivery Boy", render: (row) => row.assignedDeliveryBoy?.name || "-" },
     { key: "totalAmount", label: "Amount", render: (row) => `Rs. ${row.totalAmount || 0}` },
     { key: "distributorShare", label: "Distributor Share", render: (row) => `Rs. ${row.distributorShare || 0}` },
     { key: "paymentStatus", label: "Payment", render: (row) => <StatusBadge value={row.paymentStatus} /> },
+    { key: "verification", label: "Verified By", render: (row) => row.paymentVerificationSource || "—" },
+    { key: "webhookEvents", label: "Webhook Events", render: (row) => row.webhookEventIds?.length || 0 },
     { key: "status", label: "Order", render: (row) => <StatusBadge value={row.status} /> },
-    { key: "settlement", label: "Settlement", render: (row) => row.paymentMethod === "online" ? (row.refund?.status === "processed" ? "Refunded" : "Pending/Route") : "COD" },
+    { key: "razorpayPaymentId", label: "Payment ID", render: (row) => row.razorpayPaymentId || "-" },
+    { key: "razorpayOrderId", label: "Razorpay Order", render: (row) => row.razorpayOrderId || "-" },
+    { key: "routeTransferId", label: "Route Transfer", render: (row) => row.razorpayTransferId || "-" },
+    { key: "routeTransferStatus", label: "Transfer Status", render: (row) => row.paymentMethod === "online" ? (row.routeTransferStatus || "pending") : "—" },
+    { key: "settlementStatus", label: "Settlement", render: (row) => row.paymentMethod === "online" ? (row.settlementStatus || "unknown") : "COD" },
+    { key: "refundId", label: "Refund", render: (row) => row.refund?.razorpayRefundId ? `${row.refund.razorpayRefundId} (${row.refund.status})` : (row.refund?.status || "—") },
+    { key: "failureReason", label: "Failure", render: (row) => row.paymentFailureReason || row.routeTransferFailureReason || row.refund?.failureReason || "—" },
+    { key: "createdAt", label: "Created", render: (row) => row.createdAt ? new Date(row.createdAt).toLocaleString() : "—" },
+    { key: "updatedAt", label: "Updated", render: (row) => row.updatedAt ? new Date(row.updatedAt).toLocaleString() : "—" },
     {
       key: "actions",
       label: "Action",
@@ -82,6 +102,9 @@ const Payments = () => {
           )}
           {row.paymentMethod === "online" && row.paymentStatus === "paid" && row.refund?.status !== "processed" && (
             <button style={styles.cancelBtn} onClick={() => processRefund(row)}>Process Refund</button>
+          )}
+          {row.paymentMethod === "online" && (
+            <button style={styles.button} onClick={() => reconcile(row)}>Reconcile</button>
           )}
         </div>
       ),

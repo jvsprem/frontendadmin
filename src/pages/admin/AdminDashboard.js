@@ -2,25 +2,27 @@ import { useEffect, useState } from "react";
 import API from "../../api/axios";
 import AdminLayout from "./AdminLayout";
 import styles from "./adminStyles";
+import useLiveRefresh from "../../hooks/useLiveRefresh";
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState({});
   const [routeSummary, setRouteSummary] = useState({});
 
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-       const [statsRes, routeRes] = await Promise.all([
-          API.get("/admin/dashboard/counts"),
-          API.get("/admin/payments/route-summary"),
-        ]);
-        setStats(statsRes.data.data);
-        setRouteSummary(routeRes.data.summary || {});
-      } catch (err) {
-        console.error(err);
-      }
-    };
+  const fetchStats = async () => {
+    try {
+      const [statsRes, routeRes] = await Promise.all([
+        API.get("/admin/dashboard/counts"),
+        API.get("/admin/payments/route-summary"),
+      ]);
+      setStats(statsRes.data.data);
+      setRouteSummary(routeRes.data.summary || {});
+    } catch (err) {
+      console.error(err);
+    }
+  };
+  useLiveRefresh(fetchStats);
 
+  useEffect(() => {
     fetchStats();
   }, []);
 
@@ -41,6 +43,12 @@ const AdminDashboard = () => {
           ["Vendors", stats.vendorsCount],
           ["Distributors", stats.distributorsCount],
           ["Delivery Boys", stats.deliveryBoysCount],
+          ["Customers", stats.customersCount],
+          ["Active Canes", stats.activeCanes],
+          ["Damaged Canes", stats.damagedCanes],
+          ["Lost Canes", stats.lostCanes],
+          ["Replacements", stats.replacementCount],
+          ["Active Subscriptions", stats.activeSubscriptions],
           ["COD Due", stats.codDueOrders],
           ["Total Revenue", `Rs. ${stats.totalRevenue || 0}`],
           ["Subscriptions", `Rs. ${routeSummary.subscriptionsCollected || 0}`],

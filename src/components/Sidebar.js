@@ -56,6 +56,10 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
             Users
           </Link>
 
+          {!isSupport && <Link to="/admin/account-deletion" style={styles.link} onClick={window.innerWidth <= 768 ? toggleSidebar : null}>
+            Account Deletion
+          </Link>}
+
           <Link
             to="/admin/orders"
             style={styles.link}
@@ -67,6 +71,8 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
           >
             Orders
           </Link>
+
+          {!isSupport && <Link to="/admin/canes" style={styles.link} onClick={window.innerWidth <= 768 ? toggleSidebar : null}>Cane Management</Link>}
 
           {!isSupport && (
             <>
@@ -131,6 +137,14 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                 style={styles.link}
               >
                 Settings CMS
+              </Link>
+
+              <Link
+                to="/admin/configuration"
+                style={styles.link}
+                onClick={window.innerWidth <= 768 ? toggleSidebar : null}
+              >
+                Configuration
               </Link>
             </>
           )}

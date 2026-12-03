@@ -3,6 +3,7 @@ import API from "../../api/axios";
 import StatusBadge from "../../components/StatusBadge";
 import AdminLayout from "./AdminLayout";
 import styles from "./adminStyles";
+import useLiveRefresh from "../../hooks/useLiveRefresh";
 
 const orderTabs = [
   { value: "", label: "All" },
@@ -55,6 +56,7 @@ const Orders = () => {
       console.error(err);
     }
   }, [status, page, search]);
+  useLiveRefresh(fetchOrders);
 
   // ✅ useEffect (no warning now)
   useEffect(() => {
@@ -153,9 +155,21 @@ const Orders = () => {
             <tr>
               <th style={styles.th}>Vendor</th>
               <th style={styles.th}>Order ID</th>
+              <th style={styles.th}>Customer</th>
               <th style={styles.th}>Distributor</th>
               <th style={styles.th}>Delivery Boy</th>
-              <th style={styles.th}>Amount</th>
+              <th style={styles.th}>Quantity</th>
+              <th style={styles.th}>Order Type</th>
+              <th style={styles.th}>Water</th>
+              <th style={styles.th}>Cane</th>
+              <th style={styles.th}>Delivery</th>
+              <th style={styles.th}>Discount</th>
+              <th style={styles.th}>Tax</th>
+              <th style={styles.th}>Total</th>
+              <th style={styles.th}>Payment Method</th>
+              <th style={styles.th}>Payment Status</th>
+              <th style={styles.th}>Razorpay Payment ID</th>
+              <th style={styles.th}>Razorpay Order ID</th>
               <th style={styles.th}>Status</th>
               <th style={styles.th}>Cancel Reason</th>
               <th style={styles.th}>Date</th>
@@ -180,9 +194,27 @@ const Orders = () => {
     {o.orderNumber || o._id}
   </button>
 </td>
+              <td style={styles.td}>{o.customer?.name || "—"}</td>
               <td style={styles.td}>{o.distributor?.name}</td>
               <td style={styles.td}>{o.assignedDeliveryBoy?.name}</td>
+              <td style={styles.td}>{o.quantity ?? "—"}</td>
+              <td style={styles.td}>{o.orderType || "—"}</td>
+              <td style={styles.td}>Rs. {o.waterAmount ?? "—"}</td>
+              <td style={styles.td}>Rs. {o.caneAmount ?? "—"}</td>
+              <td style={styles.td}>Rs. {o.deliveryCharge ?? 0}</td>
+              <td style={styles.td}>Rs. {o.discount ?? 0}</td>
+              <td style={styles.td}>Rs. {o.tax ?? 0}</td>
               <td style={styles.td}>Rs. {o.totalAmount || 0}</td>
+              <td style={styles.td}>
+  {o.paymentMethod === "online"
+    ? "Online Payment"
+    : o.paymentMethod === "cash"
+      ? "Cash"
+      : o.paymentMethod || "-"}
+</td>
+              <td style={styles.td}>{o.paymentStatus || "—"}</td>
+              <td style={styles.td}>{o.razorpayPaymentId || "—"}</td>
+              <td style={styles.td}>{o.razorpayOrderId || "—"}</td>
               <td style={styles.td}>
                 <StatusBadge value={o.status} />
               </td>
